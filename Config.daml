@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArcGIS defaultAssembly="StackAlignAddIn.dll"
+        defaultNamespace="StackAlignAddIn"
+        xmlns="http://schemas.esri.com/DADF/Registry"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://schemas.esri.com/DADF/Registry file:///C:/Program%20Files/ArcGIS/Pro/bin/ArcGIS.Desktop.Framework.xsd">
+
+  <AddInInfo id="{61b3846d-cf4a-408f-9737-2ddaedfd3593}" version="1.0" desktopVersion="3.7">
+    <Name>Stack Tools</Name>
+    <Description>Alati za layout: slaganje (okomito, vodoravno, resetka), poravnanje, kopiranje pozicije izmedu layouta i tekstovi NASLOV / VRIJEME u svim layoutima.</Description>
+    <Image>Images\AddInDesktop32.png</Image>
+    <Author>korisnik</Author>
+    <Company>-</Company>
+    <Date>2026-09-22</Date>
+    <Subject>Layout</Subject>
+  </AddInInfo>
+
+  <conditions>
+    <!-- Gumbi Zalijepi: aktivni kad postoji kopirana pozicija i odabrani su elementi.
+         State stackalign_hasCopiedPosition pali CopyPositionButton iz koda. -->
+    <insertCondition id="stackalign_canPasteCondition" caption="Postoji kopirana pozicija i odabrani su elementi">
+      <and>
+        <state id="stackalign_hasCopiedPosition" />
+        <state id="esri_layouts_selectedElements" />
+        <state id="esri_layouts_subElementWhole" />
+      </and>
+    </insertCondition>
+  </conditions>
+
+  <modules>
+    <insertModule id="StackAlign_Module"
+                  className="Module1"
+                  autoLoad="true"
+                  caption="Stack Tools">
+
+      <tabs>
+        <tab id="StackAlign_Tab" caption="Layout Tools" keytip="LT">
+          <group refID="StackAlign_Group" />
+          <group refID="StackAlign_AlignGroup" />
+          <group refID="StackAlign_DistributeGroup" />
+          <group refID="StackAlign_SizeGroup" />
+          <group refID="StackAlign_PositionGroup" />
+          <group refID="StackAlign_TextGroup" />
+          <group refID="StackAlign_DiagGroup" />
+        </tab>
+      </tabs>
+
+      <groups>
+        <group id="StackAlign_Group" caption="Stack" appearsOnAddInTab="false" keytip="GS">
+          <button   refID="StackAlign_VerticalButton"   size="large" />
+          <button   refID="StackAlign_HorizontalButton" size="large" />
+          <button   refID="StackAlign_GridButton"       size="large" />
+          <spinner  refID="StackAlign_GapSpinner" />
+          <spinner  refID="StackAlign_ColumnsSpinner" />
+        </group>
+
+        <!-- Align / Distribute: NE implementiramo sami - referenciramo Pro-ove
+             ugradene naredbe iz ArcGISLayout.daml. Iste ikone, isto ponasanje,
+             Pro sam gasi gumbe kad nema odabranih elemenata. -->
+        <group id="StackAlign_AlignGroup" caption="Align" appearsOnAddInTab="false" keytip="GA">
+          <button refID="esri_layouts_alignLeft"   size="small" />
+          <button refID="esri_layouts_alignCenter" size="small" />
+          <button refID="esri_layouts_alignRight"  size="small" />
+          <button refID="esri_layouts_alignTop"    size="small" />
+          <button refID="esri_layouts_alignMiddle" size="small" />
+          <button refID="esri_layouts_alignBottom" size="small" />
+          <button refID="esri_layouts_alignToPage" size="small" />
+        </group>
+
+        <!-- Distribute: Pro-ove naredbe kao zasebni gumbi (umjesto padajuceg izbornika). -->
+        <group id="StackAlign_DistributeGroup" caption="Distribute" appearsOnAddInTab="false" keytip="GD">
+          <button refID="esri_layouts_distributeHorizontalSpacing" size="small" />
+          <button refID="esri_layouts_distributeVerticalSpacing"   size="small" />
+          <button refID="esri_layouts_distributeHorizontalCenters" size="small" />
+          <button refID="esri_layouts_distributeVerticalCenters"   size="small" />
+        </group>
+
+        <!-- Size: ostatak Pro-ovog Distribute izbornika, da se ne izgubi. -->
+        <group id="StackAlign_SizeGroup" caption="Size" appearsOnAddInTab="false" keytip="GZ">
+          <button refID="esri_layouts_makeSameSize"      size="small" />
+          <button refID="esri_layouts_makeSameWidth"     size="small" />
+          <button refID="esri_layouts_makeSameHeight"    size="small" />
+          <button refID="esri_layouts_fitToMargins"      size="small" />
+          <button refID="esri_layouts_fitToMarginWidth"  size="small" />
+          <button refID="esri_layouts_fitToMarginHeight" size="small" />
+        </group>
+
+        <group id="StackAlign_PositionGroup" caption="Pozicija" appearsOnAddInTab="false" keytip="GP">
+          <button refID="StackAlign_CopyPositionButton"    size="large" />
+          <button refID="StackAlign_PastePositionButton"   size="middle" />
+          <button refID="StackAlign_PasteSizeButton"       size="middle" />
+          <button refID="StackAlign_ApplyAllLayoutsButton" size="large" />
+        </group>
+
+        <group id="StackAlign_TextGroup" caption="Tekstovi" appearsOnAddInTab="false" keytip="GT">
+          <button refID="StackAlign_EditTextFieldsButton" size="large" />
+        </group>
+
+        <!-- Uvijek zadnja grupa = sasvim desno na tabu. -->
+        <group id="StackAlign_DiagGroup" caption="Dijagnostika" appearsOnAddInTab="false" keytip="GX">
+          <button refID="StackAlign_PingButton" size="small" />
+        </group>
+      </groups>
+
+      <controls>
+        <button id="StackAlign_VerticalButton"
+                caption="Slozi okomito"
+                className="StackVerticalButton"
+                condition="esri_layouts_selectedElementsNotPartsCondition"
+                loadOnClick="true"
+                keytip="SV"
+                smallImage="Images\StackVertical16.png"
+                largeImage="Images\StackVertical32.png">
+          <tooltip heading="Slozi okomito (Stack Vertical)">
+            Slaze odabrane elemente odozgo prema dolje sa zadanim razmakom.
+            Najvisi element ostaje na vrhu; svi se vodoravno poravnavaju na lijevi rub
+            najljevljeg elementa u selekciji.<disabledText /></tooltip>
+        </button>
+
+        <button id="StackAlign_HorizontalButton"
+                caption="Slozi vodoravno"
+                className="StackHorizontalButton"
+                condition="esri_layouts_selectedElementsNotPartsCondition"
+                loadOnClick="true"
+                keytip="SH"
+                smallImage="Images\StackHorizontal16.png"
+                largeImage="Images\StackHorizontal32.png">
+          <tooltip heading="Slozi vodoravno (Stack Horizontal)">
+            Slaze odabrane elemente slijeva nadesno sa zadanim razmakom.
+            Najljevlji element ostaje prvi; svi se okomito poravnavaju na gornji rub
+            najviseg elementa u selekciji.<disabledText /></tooltip>
+        </button>
+
+        <button id="StackAlign_GridButton"
+                caption="Resetka"
+                className="StackGridButton"
+                condition="esri_layouts_selectedElementsNotPartsCondition"
+                loadOnClick="true"
+                keytip="SG"
+                smallImage="Images\StackGrid16.png"
+                largeImage="Images\StackGrid32.png">
+          <tooltip heading="Slozi u resetku (Grid)">
+            Slaze odabrane elemente u resetku sa zadanim brojem stupaca,
+            redom citanja (red po red, slijeva nadesno). Sirina stupca i visina
+            reda prilagodavaju se najvecem elementu.<disabledText /></tooltip>
+        </button>
+
+        <spinner id="StackAlign_GapSpinner"
+                 caption="Razmak:"
+                 className="GapSpinner"
+                 keytip="SR"
+                 minimum="0"
+                 maximum="500"
+                 increment="1"
+                 defaultValue="0"
+                 format="0.##"
+                 suffix=" mm"
+                 width="80">
+          <tooltip heading="Razmak u milimetrima">
+            Razmak izmedu slozenih elemenata. 0 = rub na rub.
+            Strelice djeluju odmah - ako si vec slozio elemente,
+            razmak se mijenja uzivo na ekranu.<disabledText /></tooltip>
+        </spinner>
+
+        <spinner id="StackAlign_ColumnsSpinner"
+                 caption="Stupci:"
+                 className="ColumnsSpinner"
+                 keytip="SC"
+                 minimum="1"
+                 maximum="20"
+                 increment="1"
+                 defaultValue="2"
+                 format="0"
+                 width="80">
+          <tooltip heading="Broj stupaca resetke">
+            Koliko stupaca ima resetka. Ako si vec slozio resetku,
+            mijenja se uzivo na ekranu.<disabledText /></tooltip>
+        </spinner>
+
+        <button id="StackAlign_PingButton"
+                caption="Dijagnostika"
+                className="PingButton"
+                loadOnClick="true"
+                keytip="SD">
+          <tooltip heading="Dijagnostika">
+            Ispisuje layout, page units i bounds odabranih elemenata. Nista ne mijenja.<disabledText /></tooltip>
+        </button>
+
+        <button id="StackAlign_CopyPositionButton"
+                caption="Kopiraj svojstva"
+                className="CopyPositionButton"
+                condition="esri_layouts_selectedElementsNotPartsCondition"
+                loadOnClick="true"
+                keytip="PC"
+                smallImage="Images\CopyPosition16.png"
+                largeImage="Images\CopyPosition32.png">
+          <tooltip heading="Kopiraj poziciju i velicinu">
+            Pamti poziciju (gornji lijevi kut) i velicinu jednog odabranog elementa.
+            Vrijednosti se cuvaju u mm, pa se mogu zalijepiti i u drugi layout.<disabledText /></tooltip>
+        </button>
+
+        <button id="StackAlign_PastePositionButton"
+                caption="Zalijepi poziciju"
+                className="PastePositionButton"
+                condition="stackalign_canPasteCondition"
+                loadOnClick="true"
+                keytip="PP"
+                smallImage="Images\PastePosition16.png"
+                largeImage="Images\PastePosition32.png">
+          <tooltip heading="Zalijepi poziciju">
+            Pomice odabrane elemente tako da im gornji lijevi kut bude na kopiranoj poziciji.<disabledText>Prvo kopiraj poziciju nekog elementa, pa odaberi elemente.</disabledText></tooltip>
+        </button>
+
+        <button id="StackAlign_PasteSizeButton"
+                caption="Zalijepi velicinu"
+                className="PasteSizeButton"
+                condition="stackalign_canPasteCondition"
+                loadOnClick="true"
+                keytip="PS"
+                smallImage="Images\PasteSize16.png"
+                largeImage="Images\PasteSize32.png">
+          <tooltip heading="Zalijepi velicinu">
+            Postavlja sirinu i visinu odabranih elemenata na kopiranu velicinu.
+            Gornji lijevi kut ostaje na mjestu.<disabledText>Prvo kopiraj poziciju nekog elementa, pa odaberi elemente.</disabledText></tooltip>
+        </button>
+
+        <button id="StackAlign_ApplyAllLayoutsButton"
+                caption="Na sve layoute"
+                className="ApplyToAllLayoutsButton"
+                condition="esri_layouts_selectedElementsNotPartsCondition"
+                loadOnClick="true"
+                keytip="PL"
+                smallImage="Images\ApplyAllLayouts16.png"
+                largeImage="Images\ApplyAllLayouts32.png">
+          <tooltip heading="Primijeni poziciju na sve layoute">
+            Elementi istog imena u svim ostalim layoutima projekta dobivaju poziciju
+            odabranih elemenata. Prije primjene prikazuje popis promjena i trazi potvrdu.<disabledText /></tooltip>
+        </button>
+
+        <button id="StackAlign_EditTextFieldsButton"
+                caption="NASLOV / VRIJEME"
+                className="EditTextFieldsButton"
+                loadOnClick="true"
+                keytip="TN"
+                smallImage="Images\EditTextFields16.png"
+                largeImage="Images\EditTextFields32.png">
+          <tooltip heading="Tekstovi u svim layoutima">
+            Otvara prozor za upis teksta polja NASLOV i VRIJEME (s prijelomima reda
+            i podebljanim dijelovima) i primjenjuje ga na ta polja u svim layoutima projekta.<disabledText /></tooltip>
+        </button>
+      </controls>
+
+    </insertModule>
+  </modules>
+
+</ArcGIS>

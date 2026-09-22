@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- ArcGIS Pro 3.7 radi na .NET 10 (vidi ArcGISPro.runtimeconfig.json) -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Platforms>AnyCPU</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>StackAlignAddIn</AssemblyName>
+    <RootNamespace>StackAlignAddIn</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <!-- Pro ucitava add-in iz vlastitog procesa; ne kopiramo SDK dll-ove -->
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Esri.ArcGISPro.Extensions30" Version="3.7.0.1901" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Targets ocekuje Config.daml u korijenu arhive => Content + CopyToOutputDirectory=Never -->
+    <Content Include="Config.daml">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Images\**\*.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+
+  <!-- Instalacija add-ina.
+       RegisterAddIn.exe se ne zove iz Esrijevog targeta (kriva putanja), a i kad
+       se pozove rucno vraca exit 0 bez ucinka. Pro ionako cita add-ine izravno iz
+       Documents\ArcGIS\AddIns\ArcGISPro\{AddInID}\, pa kopiramo tamo sami. -->
+  <Target Name="InstallAddInFixed" AfterTargets="PackageArcGISContents">
+    <PropertyGroup>
+      <AddInId>{61b3846d-cf4a-408f-9737-2ddaedfd3593}</AddInId>
+      <AddInPackage>$(ProjectDir)$(OutDir)$(AssemblyName).esriAddinX</AddInPackage>
+      <AddInInstallDir>$(UserProfile)\Documents\ArcGIS\AddIns\ArcGISPro\$(AddInId)</AddInInstallDir>
+    </PropertyGroup>
+    <MakeDir Directories="$(AddInInstallDir)" />
+    <Copy SourceFiles="$(AddInPackage)" DestinationFolder="$(AddInInstallDir)"
+          Condition="Exists('$(AddInPackage)')" ContinueOnError="true" />
+    <Message Importance="High" Text="Add-in instaliran u: $(AddInInstallDir)" />
+  </Target>
+
+</Project>
