@@ -5,13 +5,13 @@
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:schemaLocation="http://schemas.esri.com/DADF/Registry file:///C:/Program%20Files/ArcGIS/Pro/bin/ArcGIS.Desktop.Framework.xsd">
 
-  <AddInInfo id="{61b3846d-cf4a-408f-9737-2ddaedfd3593}" version="1.0" desktopVersion="3.7">
+  <AddInInfo id="{61b3846d-cf4a-408f-9737-2ddaedfd3593}" version="1.1" desktopVersion="3.7">
     <Name>Stack Tools</Name>
     <Description>Alati za layout: slaganje (okomito, vodoravno, resetka), poravnanje, kopiranje pozicije izmedu layouta i tekstovi NASLOV / VRIJEME u svim layoutima.</Description>
     <Image>Images\AddInDesktop32.png</Image>
     <Author>korisnik</Author>
     <Company>-</Company>
-    <Date>2026-09-22</Date>
+    <Date>2026-12-24</Date>
     <Subject>Layout</Subject>
   </AddInInfo>
 

@@ -6,7 +6,7 @@ Alati za rad s elementima u layoutu ArcGIS Pro. Svi su na jednom mjestu, u tabu 
 
 ## Instalacija
 
-1. Preuzmi `StackAlignAddIn-v1.0.esriAddinX` sa stranice [Releases](../../releases).
+1. Preuzmi najnoviji `StackAlignAddIn-v*.esriAddinX` sa stranice [Releases](../../releases).
 2. Dvoklikni datoteku, pa u prozoru koji se otvori klikni **Install Add-In**.
 3. Pokreni (ili ponovno pokreni) ArcGIS Pro.
 4. Otvori layout. Tab **Layout Tools** pojavljuje se u ribbonu.
