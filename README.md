@@ -29,6 +29,8 @@ Ako Pro upozori da add-in nije potpisan, potvrdi učitavanje. Kad Pro to traži:
 | **Pozicija** | Kopiraj svojstva | Pamti poziciju i veličinu jednog elementa (u mm). |
 | | Zalijepi poziciju / veličinu | Primjenjuje zapamćenu poziciju ili veličinu na odabrane elemente, i u drugom layoutu. |
 | | Na sve layoute | Poziciju odabranih elemenata primjenjuje na elemente **istog imena** u svim layoutima projekta. Prije primjene traži potvrdu. |
+| | i veličinu (kvačica) | Uključeno: uz poziciju se prenosi i širina i visina. Zadano je isključeno. |
+| **Izvoz** | Svi u PDF | Svaki layout u zasebni PDF (300 dpi), imenovan po layoutu. Map series ide sa svim stranicama u jedan PDF. |
 | **Tekstovi** | NASLOV / VRIJEME | Upis teksta s prijelomima reda i podebljanim dijelovima (**B** ili Ctrl+B). Tekst se primjenjuje na polja `NASLOV` i `VRIJEME` u svim layoutima. |
 | **Dijagnostika** | Dijagnostika | Ispisuje page units, odabrane elemente i postavke. Ništa ne mijenja. Korisno pri prijavi problema. |
 
@@ -37,6 +39,7 @@ Ako Pro upozori da add-in nije potpisan, potvrdi učitavanje. Kad Pro to traži:
 - **Na sve layoute** i **Tekstovi** traže elemente **po imenu**, kako piše u Element panelu → Name. Ime mora biti identično u svim layoutima.
 - **Tekstovi** radi sa svim vrstama teksta (point, rectangle, curved…). Mijenja se samo sadržaj, a font, veličina i pozicija ostaju isti.
 - Promjene koje zahvaćaju više layouta imaju **zaseban undo u svakom layoutu**.
+- Razmak i broj stupaca pamte se između sesija, u `%AppData%\StackAlignAddIn\settings.json`.
 
 ## Build (za razvoj)
 

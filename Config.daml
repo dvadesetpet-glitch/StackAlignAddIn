@@ -41,6 +41,7 @@
           <group refID="StackAlign_SizeGroup" />
           <group refID="StackAlign_PositionGroup" />
           <group refID="StackAlign_TextGroup" />
+          <group refID="StackAlign_ExportGroup" />
           <group refID="StackAlign_DiagGroup" />
         </tab>
       </tabs>
@@ -89,11 +90,16 @@
           <button refID="StackAlign_CopyPositionButton"    size="large" />
           <button refID="StackAlign_PastePositionButton"   size="middle" />
           <button refID="StackAlign_PasteSizeButton"       size="middle" />
-          <button refID="StackAlign_ApplyAllLayoutsButton" size="large" />
+          <button   refID="StackAlign_ApplyAllLayoutsButton" size="large" />
+          <checkBox refID="StackAlign_IncludeSizeCheckBox" />
         </group>
 
         <group id="StackAlign_TextGroup" caption="Tekstovi" appearsOnAddInTab="false" keytip="GT">
           <button refID="StackAlign_EditTextFieldsButton" size="large" />
+        </group>
+
+        <group id="StackAlign_ExportGroup" caption="Izvoz" appearsOnAddInTab="false" keytip="GE">
+          <button refID="StackAlign_ExportAllPdfButton" size="large" />
         </group>
 
         <!-- Uvijek zadnja grupa = sasvim desno na tabu. -->
@@ -152,7 +158,6 @@
                  minimum="0"
                  maximum="500"
                  increment="1"
-                 defaultValue="0"
                  format="0.##"
                  suffix=" mm"
                  width="80">
@@ -169,7 +174,6 @@
                  minimum="1"
                  maximum="20"
                  increment="1"
-                 defaultValue="2"
                  format="0"
                  width="80">
           <tooltip heading="Broj stupaca resetke">
@@ -234,7 +238,30 @@
                 largeImage="Images\ApplyAllLayouts32.png">
           <tooltip heading="Primijeni poziciju na sve layoute">
             Elementi istog imena u svim ostalim layoutima projekta dobivaju poziciju
-            odabranih elemenata. Prije primjene prikazuje popis promjena i trazi potvrdu.<disabledText /></tooltip>
+            odabranih elemenata, a uz ukljucenu kvacicu i njihovu velicinu.
+            Prije primjene prikazuje popis promjena i trazi potvrdu.<disabledText /></tooltip>
+        </button>
+
+        <checkBox id="StackAlign_IncludeSizeCheckBox"
+                  caption="i velicinu"
+                  className="IncludeSizeCheckBox"
+                  keytip="PV">
+          <tooltip heading="Prenesi i velicinu">
+            Ukljuceno: "Na sve layoute" uz poziciju prenosi i sirinu i visinu.
+            Iskljuceno (zadano): samo poziciju.<disabledText /></tooltip>
+        </checkBox>
+
+        <button id="StackAlign_ExportAllPdfButton"
+                caption="Svi u PDF"
+                className="ExportAllPdfButton"
+                loadOnClick="true"
+                keytip="EP"
+                smallImage="Images\ExportPdf16.png"
+                largeImage="Images\ExportPdf32.png">
+          <tooltip heading="Izvezi sve layoute u PDF">
+            Svaki layout projekta izvozi se u zasebni PDF (300 dpi), imenovan po layoutu.
+            Layout s ukljucenim map seriesom ide sa svim stranicama u jedan PDF.
+            Prije izvoza bira se mapa i prikazuje popis datoteka.<disabledText /></tooltip>
         </button>
 
         <button id="StackAlign_EditTextFieldsButton"

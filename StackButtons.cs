@@ -176,6 +176,7 @@ namespace StackAlignAddIn
   {
     public GapSpinner()
     {
+      StackSettings.Load();
       Value = StackSettings.GapMm;
     }
 
@@ -195,6 +196,7 @@ namespace StackAlignAddIn
   {
     public ColumnsSpinner()
     {
+      StackSettings.Load();
       Value = StackSettings.Columns;
     }
 

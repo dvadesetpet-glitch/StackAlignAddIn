@@ -43,6 +43,7 @@ namespace StackAlignAddIn
           sb.AppendLine($"Razmak:      {StackSettings.GapMm} mm  "
                       + $"-> {LayoutHelpers.MmToPageUnits(StackSettings.GapMm, page)} page units");
           sb.AppendLine($"Stupci:      {StackSettings.Columns}");
+          sb.AppendLine($"I velicinu:  {StackSettings.IncludeSize}");
           sb.AppendLine($"Zadnje:      {StackSettings.LastMode?.ToString() ?? "-"}");
           sb.AppendLine();
 

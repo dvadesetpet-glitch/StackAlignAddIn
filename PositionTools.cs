@@ -8,6 +8,7 @@ using ArcGIS.Desktop.Framework;
 using ArcGIS.Desktop.Framework.Threading.Tasks;
 using ArcGIS.Desktop.Layouts;
 using Button = ArcGIS.Desktop.Framework.Contracts.Button;
+using CheckBox = ArcGIS.Desktop.Framework.Contracts.CheckBox;
 using MessageBox = ArcGIS.Desktop.Framework.Dialogs.MessageBox;
 
 namespace StackAlignAddIn
@@ -186,6 +187,27 @@ namespace StackAlignAddIn
   }
 
   /// <summary>
+  /// Kvacica: prenosi li "Na sve layoute" i velicinu.
+  ///
+  /// Sami vodimo stanje i IsChecked postavljamo na svoju vrijednost, umjesto
+  /// da citamo sto je Pro vec upisao. Tako je ispravno bez obzira okrece li
+  /// Pro IsChecked prije ili poslije OnClick.
+  /// </summary>
+  internal class IncludeSizeCheckBox : CheckBox
+  {
+    public IncludeSizeCheckBox()
+    {
+      IsChecked = StackSettings.IncludeSize;
+    }
+
+    protected override void OnClick()
+    {
+      StackSettings.IncludeSize = !StackSettings.IncludeSize;
+      IsChecked = StackSettings.IncludeSize;
+    }
+  }
+
+  /// <summary>
   /// Primijeni poziciju odabranih elemenata na elemente ISTOG IMENA
   /// u svim ostalim layoutima projekta.
   ///
@@ -195,7 +217,7 @@ namespace StackAlignAddIn
   /// </summary>
   internal class ApplyToAllLayoutsButton : Button
   {
-    private sealed class Source { public string Name; public double LeftMm, TopMm; }
+    private sealed class Source { public string Name; public double LeftMm, TopMm, WidthMm, HeightMm; }
 
     private sealed class Target { public Layout Layout; public Element Element; public Source Source; }
 
@@ -230,9 +252,11 @@ namespace StackAlignAddIn
             var b = g.First().GetBounds(false);
             sources.Add(new Source
             {
-              Name   = g.Key,
-              LeftMm = LayoutHelpers.PageUnitsToMm(b.XMin, page),
-              TopMm  = LayoutHelpers.PageUnitsToMm(b.YMax, page),
+              Name     = g.Key,
+              LeftMm   = LayoutHelpers.PageUnitsToMm(b.XMin,   page),
+              TopMm    = LayoutHelpers.PageUnitsToMm(b.YMax,   page),
+              WidthMm  = LayoutHelpers.PageUnitsToMm(b.Width,  page),
+              HeightMm = LayoutHelpers.PageUnitsToMm(b.Height, page),
             });
             sourceNames.Add(g.Key);
           }
@@ -270,10 +294,14 @@ namespace StackAlignAddIn
           return;
         }
 
+        // Procitamo jednom, da potvrda i primjena sigurno govore o istome.
+        bool withSize = StackSettings.IncludeSize;
+        string what = withSize ? "Pozicija i velicina" : "Pozicija";
+
         // --- potvrda ---
         var byLayout = targets.GroupBy(t => t.Layout.Name).OrderBy(g => g.Key).ToList();
         var sb = new StringBuilder();
-        sb.AppendLine($"Pozicija iz layouta \"{sourceLayoutName}\" primijenit ce se na:");
+        sb.AppendLine($"{what} iz layouta \"{sourceLayoutName}\" primijenit ce se na:");
         sb.AppendLine();
         foreach (var g in byLayout)
           sb.AppendLine($"  {g.Key}:  {string.Join(", ", g.Select(t => t.Source.Name))}");
@@ -298,11 +326,25 @@ namespace StackAlignAddIn
             {
               foreach (var t in g)
               {
-                PositionApplier.ApplyPosition(t.Element,
-                  LayoutHelpers.MmToPageUnits(t.Source.LeftMm, page),
-                  LayoutHelpers.MmToPageUnits(t.Source.TopMm,  page));
+                try
+                {
+                  // Velicina prva: ApplySize ionako na kraju vraca gornji lijevi kut.
+                  if (withSize)
+                    PositionApplier.ApplySize(t.Element,
+                      LayoutHelpers.MmToPageUnits(t.Source.WidthMm,  page),
+                      LayoutHelpers.MmToPageUnits(t.Source.HeightMm, page));
+
+                  PositionApplier.ApplyPosition(t.Element,
+                    LayoutHelpers.MmToPageUnits(t.Source.LeftMm, page),
+                    LayoutHelpers.MmToPageUnits(t.Source.TopMm,  page));
+                }
+                catch (Exception)
+                {
+                  // Npr. point text ne podnosi promjenu velicine. Ne rusi ostatak -
+                  // provjera nize ionako prijavi sve sto nije sjelo na mjesto.
+                }
               }
-            }, $"Apply Position from {sourceLayoutName}");
+            }, $"Apply {(withSize ? "Position+Size" : "Position")} from {sourceLayoutName}");
           }
 
           // Provjera: je li element stvarno tamo gdje smo ga poslali?
@@ -315,17 +357,24 @@ namespace StackAlignAddIn
             double leftMm = LayoutHelpers.PageUnitsToMm(b.XMin, page);
             double topMm  = LayoutHelpers.PageUnitsToMm(b.YMax, page);
             if (Math.Abs(leftMm - t.Source.LeftMm) > 0.01 || Math.Abs(topMm - t.Source.TopMm) > 0.01)
-              bad.Add($"  {t.Layout.Name} / {t.Source.Name}: je na ({leftMm:0.##}; {topMm:0.##}) mm, "
-                    + $"trebao biti ({t.Source.LeftMm:0.##}; {t.Source.TopMm:0.##}) mm");
+              bad.Add($"  {t.Layout.Name} / {t.Source.Name}: pozicija je ({leftMm:0.##}; {topMm:0.##}) mm, "
+                    + $"trebala biti ({t.Source.LeftMm:0.##}; {t.Source.TopMm:0.##}) mm");
+
+            if (!withSize) continue;
+            double wMm = LayoutHelpers.PageUnitsToMm(b.Width,  page);
+            double hMm = LayoutHelpers.PageUnitsToMm(b.Height, page);
+            if (Math.Abs(wMm - t.Source.WidthMm) > 0.01 || Math.Abs(hMm - t.Source.HeightMm) > 0.01)
+              bad.Add($"  {t.Layout.Name} / {t.Source.Name}: velicina je ({wMm:0.##} x {hMm:0.##}) mm, "
+                    + $"trebala biti ({t.Source.WidthMm:0.##} x {t.Source.HeightMm:0.##}) mm");
           }
           return bad;
         });
 
         if (notMoved.Count == 0)
-          MessageBox.Show($"Primijenjeno i provjereno: {targets.Count} element(a) u {byLayout.Count} layout(a).",
+          MessageBox.Show($"{what} primijenjena i provjerena: {targets.Count} element(a) u {byLayout.Count} layout(a).",
                           LayoutHelpers.DialogTitle);
         else
-          MessageBox.Show($"Pozicija NIJE postavljena za {notMoved.Count} od {targets.Count} element(a):\n\n"
+          MessageBox.Show($"Nije sve sjelo na mjesto ({notMoved.Count} od {targets.Count} element(a)):\n\n"
                           + string.Join("\n", notMoved), LayoutHelpers.DialogTitle);
       }
       catch (Exception ex)
