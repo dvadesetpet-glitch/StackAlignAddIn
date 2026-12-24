@@ -66,13 +66,13 @@ namespace StackAlignAddIn
     // ------------------------------------------------------------------
     // Planiranje: svaka metoda samo izracuna Dx/Dy za svaki element.
     //
-    // Sve tri su idempotentne - rezultat ovisi o velicinama elemenata i
-    // krajnjim rubovima selekcije, ne o trenutnim pozicijama. Ponovno
-    // pokretanje s drugim razmakom daje isti raspored, samo drugih rupa.
-    // Na tome pociva zivi prikaz iz spinnera.
+    // Sve tri su idempotentne - prvi element ostaje na mjestu, a ostali se
+    // slazu za njim prema vlastitim velicinama. Ponovno pokretanje s drugim
+    // razmakom daje isti raspored, samo drugih rupa; nema kumulativnog
+    // pomaka. Na tome pociva zivi prikaz iz spinnera.
     // ------------------------------------------------------------------
 
-    /// <summary>Odozgo prema dolje; X na lijevi rub najljevljeg elementa.</summary>
+    /// <summary>Odozgo prema dolje. Pomice samo po Y; X svakog elementa ostaje gdje je.</summary>
     private static void PlanVertical(List<Item> items, double gap)
     {
       // Najvisi prvi; izjednaceni slijeva nadesno.
@@ -80,18 +80,17 @@ namespace StackAlignAddIn
                          .ThenBy(i => Key(i.Bounds.XMin))
                          .ToList();
 
-      double align  = items.Min(i => i.Bounds.XMin);
       double cursor = ordered[0].Bounds.YMax;
 
       foreach (var it in ordered)
       {
-        it.Dx = align  - it.Bounds.XMin;
+        it.Dx = 0;                            // X se ne dira
         it.Dy = cursor - it.Bounds.YMax;
         cursor -= it.Bounds.Height + gap;     // dolje je manji Y
       }
     }
 
-    /// <summary>Slijeva nadesno; Y na gornji rub najviseg elementa.</summary>
+    /// <summary>Slijeva nadesno. Pomice samo po X; Y svakog elementa ostaje gdje je.</summary>
     private static void PlanHorizontal(List<Item> items, double gap)
     {
       // Najljevlji prvi; izjednaceni od najviseg prema najnizem.
@@ -99,13 +98,12 @@ namespace StackAlignAddIn
                          .ThenByDescending(i => Key(i.Bounds.YMax))
                          .ToList();
 
-      double align  = items.Max(i => i.Bounds.YMax);
       double cursor = ordered[0].Bounds.XMin;
 
       foreach (var it in ordered)
       {
         it.Dx = cursor - it.Bounds.XMin;
-        it.Dy = align  - it.Bounds.YMax;
+        it.Dy = 0;                            // Y se ne dira
         cursor += it.Bounds.Width + gap;      // desno je veci X
       }
     }

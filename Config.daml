@@ -113,8 +113,8 @@
                 largeImage="Images\StackVertical32.png">
           <tooltip heading="Slozi okomito (Stack Vertical)">
             Slaze odabrane elemente odozgo prema dolje sa zadanim razmakom.
-            Najvisi element ostaje na vrhu; svi se vodoravno poravnavaju na lijevi rub
-            najljevljeg elementa u selekciji.<disabledText /></tooltip>
+            Najvisi element ostaje na mjestu; ostali se pomicu samo po visini,
+            a vodoravni polozaj im se ne mijenja.<disabledText /></tooltip>
         </button>
 
         <button id="StackAlign_HorizontalButton"
@@ -127,8 +127,8 @@
                 largeImage="Images\StackHorizontal32.png">
           <tooltip heading="Slozi vodoravno (Stack Horizontal)">
             Slaze odabrane elemente slijeva nadesno sa zadanim razmakom.
-            Najljevlji element ostaje prvi; svi se okomito poravnavaju na gornji rub
-            najviseg elementa u selekciji.<disabledText /></tooltip>
+            Najljevlji element ostaje na mjestu; ostali se pomicu samo vodoravno,
+            a visina im se ne mijenja.<disabledText /></tooltip>
         </button>
 
         <button id="StackAlign_GridButton"

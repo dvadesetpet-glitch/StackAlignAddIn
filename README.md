@@ -19,8 +19,8 @@ Ako Pro upozori da add-in nije potpisan, potvrdi učitavanje. Kad Pro to traži:
 
 | Grupa | Alat | Što radi |
 |---|---|---|
-| **Stack** | Složi okomito | Slaže odabrane elemente odozgo prema dolje. Poravnava ih na lijevi rub najljevljeg elementa. |
-| | Složi vodoravno | Slaže odabrane elemente slijeva nadesno. Poravnava ih na gornji rub najvišeg elementa. |
+| **Stack** | Složi okomito | Slaže odabrane elemente odozgo prema dolje. Pomiče ih samo po visini, vodoravni položaj ostaje. |
+| | Složi vodoravno | Slaže odabrane elemente slijeva nadesno. Pomiče ih samo vodoravno, visina ostaje. |
 | | Rešetka | Slaže odabrane elemente u mrežu od N stupaca, redom čitanja. |
 | | Razmak / Stupci | Razmak u mm i broj stupaca. Promjena se odmah vidi na ekranu, a cijelo slaganje se poništava jednim Ctrl+Z. |
 | **Align** | Left, Center, Right, Top, Middle, Bottom, Align to Page | Pro-ove ugrađene naredbe za poravnanje. |
